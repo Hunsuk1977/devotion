@@ -447,6 +447,7 @@ def main() -> int:
     ap.add_argument("--since-days", type=int, default=None, help="며칠 전까지 훑을지")
     ap.add_argument("--backfill", action="store_true", help="밀린 것 따라잡기 모드")
     ap.add_argument("--require-today", action="store_true", help="오늘 묵상이 없으면 실패 처리")
+    ap.add_argument("--late-after", type=int, default=11, help="--require-today: 이 시각(현지) 전에는 아직 안 온 것을 실패로 보지 않음")
     args = ap.parse_args()
 
     config = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -505,8 +506,12 @@ def main() -> int:
             ko, en = paths_for(c["slug"], today)
             required = [ko, en] if c["importer"].get("translate", True) else [ko]
             if not all(p.is_file() and p.stat().st_size > 0 for p in required):
-                print(f"  · {c['slug']}: 오늘({today}) 묵상이 없습니다. 다음 예약 실행에서 재확인합니다.")
-                failed = True
+                # the day's mail often comes after an early run: only the last check of the morning counts as a failure
+                if datetime.now(TZ).hour < args.late_after:
+                    print(f"  · {c['slug']}: 오늘({today}) 묵상 메일이 아직 없습니다. 다음 예약 실행에서 다시 봅니다.")
+                else:
+                    print(f"  · {c['slug']}: 오늘({today}) 묵상이 {args.late_after}시가 넘도록 오지 않았습니다.")
+                    failed = True
     if not selected:
         print("가져올 묵상집이 없습니다.")
         failed = True

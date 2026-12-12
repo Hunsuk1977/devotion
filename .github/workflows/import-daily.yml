@@ -2,11 +2,11 @@ name: 묵상 자동 가져오기 (매일)
 
 on:
   schedule:
-    # 동부시간 07:05, 서머타임 자동 반영. 뒤의 두 일정은 누락분 복구용입니다.
-    - cron: '5,35 7 * * *'
-      timezone: America/New_York
-    - cron: '5 8 * * *'
-      timezone: America/New_York
+    # UTC로 적습니다(동부 겨울 07:10·08:10·09:10·11:30 / 여름 한 시간 늦게).
+    # 메일이 오기 전에 돈 실행은 실패가 아니라 "아직"으로 끝나고,
+    # 11시(동부) 이후 실행에서도 없을 때만 실패 메일이 갑니다.
+    - cron: '10 12,13,14 * * *'
+    - cron: '30 16 * * *'
   workflow_dispatch:
 
 concurrency:
